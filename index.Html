@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AOC Monitoramento Florestal</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f0f4f0;
+}
+
+header{
+background:#0f6b2f;
+color:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+}
+
+.container{
+padding:15px;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:10px;
+margin-bottom:15px;
+box-shadow:0 2px 5px rgba(0,0,0,.2);
+}
+
+input,select,textarea{
+width:100%;
+padding:10px;
+margin-top:8px;
+margin-bottom:10px;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#0f6b2f;
+color:white;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0a4f22;
+}
+
+.menu{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.hidden{
+display:none;
+}
+
+.relatorio{
+background:#eef8ee;
+padding:10px;
+margin-top:10px;
+border-radius:8px;
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+
+<header>AOC Monitoramento Florestal</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Login</h3>
+
+<input type="text" id="usuario" placeholder="Usuário">
+
+<input type="password" id="senha" placeholder="Senha">
+
+<button onclick="entrar()">Entrar</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div id="app" class="hidden">
+
+<header>AOC Monitoramento Florestal</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Localização Atual</h3>
+<p id="gps">Aguardando GPS...</p>
+<button onclick="obterGPS()">Atualizar GPS</button>
+</div>
+
+<div class="card">
+<h3>Menu Principal</h3>
+
+<div class="menu">
+<button onclick="mostrar('plantio')">Plantio</button>
+<button onclick="mostrar('formiga')">Formigas</button>
+<button onclick="mostrar('pragas')">Pragas</button>
+<button onclick="mostrar('relatorios')">Relatórios</button>
+</div>
+
+</div>
+
+<div id="plantio" class="card hidden">
+<h3>Monitoramento de Plantio</h3>
+
+<input type="date" id="dataPlantio">
+
+<input type="text" id="areaPlantio"
+placeholder="Área">
+
+<input type="text" id="especie"
+placeholder="Espécie">
+
+<textarea id="obsPlantio"
+placeholder="Observações"></textarea>
+
+<button onclick="salvarPlantio()">Salvar</button>
+
+</div>
+
+<div id="formiga" class="card hidden">
+<h3>Monitoramento de Formigas</h3>
+
+<input type="text"
+id="localFormiga"
+placeholder="Local">
+
+<select id="nivelFormiga">
+<option>Baixo</option>
+<option>Médio</option>
+<option>Alto</option>
+</select>
+
+<textarea id="obsFormiga"
+placeholder="Observações"></textarea>
+
+<button onclick="salvarFormiga()">Salvar</button>
+
+</div>
+
+<div id="pragas" class="card hidden">
+
+<h3>Monitoramento de Pragas</h3>
+
+<input type="text"
+id="tipoPraga"
+placeholder="Tipo da Praga">
+
+<textarea id="obsPraga"
+placeholder="Descrição"></textarea>
+
+<input type="file" accept="image/*" capture="camera">
+
+<button onclick="salvarPraga()">Salvar</button>
+
+</div>
+
+<div id="relatorios" class="card hidden">
+
+<h3>Relatórios</h3>
+
+<button onclick="gerarRelatorio()">
+Gerar Relatório
+</button>
+
+<div id="saidaRelatorio"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function entrar(){
+
+let usuario=
+document.getElementById('usuario').value;
+
+let senha=
+document.getElementById('senha').value;
+
+if(usuario && senha){
+
+document.getElementById('login')
+.classList.add('hidden');
+
+document.getElementById('app')
+.classList.remove('hidden');
+
+obterGPS();
+
+}else{
+
+alert("Preencha usuário e senha.");
+
+}
+
+}
+
+function mostrar(id){
+
+let telas=[
+'plantio',
+'formiga',
+'pragas',
+'relatorios'
+];
+
+telas.forEach(t=>{
+document.getElementById(t)
+.classList.add('hidden');
+});
+
+document.getElementById(id)
+.classList.remove('hidden');
+
+}
+
+function obterGPS(){
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition(
+
+function(pos){
+
+document.getElementById("gps")
+.innerHTML=
+
+"Latitude: "+
+pos.coords.latitude+
+
+"<br>Longitude: "+
+pos.coords.longitude;
+
+},
+
+function(){
+
+document.getElementById("gps")
+.innerHTML="GPS não autorizado.";
+
+}
+
+);
+
+}
+
+}
+
+function salvarPlantio(){
+
+let dados={
+
+data:
+document.getElementById('dataPlantio').value,
+
+area:
+document.getElementById('areaPlantio').value,
+
+especie:
+document.getElementById('especie').value,
+
+obs:
+document.getElementById('obsPlantio').value
+
+};
+
+let lista=
+JSON.parse(localStorage.getItem("plantios"))
+||[];
+
+lista.push(dados);
+
+localStorage.setItem(
+"plantios",
+JSON.stringify(lista)
+);
+
+alert("Plantio salvo!");
+
+}
+
+function salvarFormiga(){
+
+let dados={
+
+local:
+document.getElementById('localFormiga').value,
+
+nivel:
+document.getElementById('nivelFormiga').value,
+
+obs:
+document.getElementById('obsFormiga').value
+
+};
+
+let lista=
+JSON.parse(localStorage.getItem("formigas"))
+||[];
+
+lista.push(dados);
+
+localStorage.setItem(
+"formigas",
+JSON.stringify(lista)
+);
+
+alert("Monitoramento salvo!");
+
+}
+
+function salvarPraga(){
+
+let dados={
+
+tipo:
+document.getElementById('tipoPraga').value,
+
+obs:
+document.getElementById('obsPraga').value
+
+};
+
+let lista=
+JSON.parse(localStorage.getItem("pragas"))
+||[];
+
+lista.push(dados);
+
+localStorage.setItem(
+"pragas",
+JSON.stringify(lista)
+);
+
+alert("Praga registrada!");
+
+}
+
+function gerarRelatorio(){
+
+let plantios=
+JSON.parse(localStorage.getItem("plantios"))
+||[];
+
+let formigas=
+JSON.parse(localStorage.getItem("formigas"))
+||[];
+
+let pragas=
+JSON.parse(localStorage.getItem("pragas"))
+||[];
+
+document.getElementById("saidaRelatorio")
+.innerHTML=
+
+`
+<div class="relatorio">
+<b>Plantios:</b> ${plantios.length}
+</div>
+
+<div class="relatorio">
+<b>Formigas:</b> ${formigas.length}
+</div>
+
+<div class="relatorio">
+<b>Pragas:</b> ${pragas.length}
+</div>
+`;
+
+}
+
+</script>
+
+</body>
+</html>
